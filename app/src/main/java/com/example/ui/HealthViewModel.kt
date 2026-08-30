@@ -261,47 +261,4 @@ class HealthViewModel(application: Application) : AndroidViewModel(application) 
         )
         _snackbarMessage.value = "Notifikasi pengingat contoh telah dikirimkan."
     }
-
-    fun populateSampleData() {
-        viewModelScope.launch {
-            val calendar = Calendar.getInstance()
-            val sampleList = mutableListOf<HealthRecord>()
-
-            // 7 sample historical records across the past days showing variations in health parameters
-            val sampleData = listOf(
-                Triple(120, 80, 95f) to listOf(5.2f, 185f, 135f, 16f, 0.9f, 4.8f),
-                Triple(128, 82, 108f) to listOf(6.4f, 210f, 160f, 18f, 1.0f, 5.2f),
-                Triple(135, 88, 115f) to listOf(7.2f, 225f, 175f, 22f, 1.1f, 5.8f),
-                Triple(142, 92, 132f) to listOf(7.8f, 245f, 210f, 26f, 1.3f, 6.5f),
-                Triple(130, 84, 102f) to listOf(6.8f, 215f, 180f, 20f, 1.0f, 5.6f),
-                Triple(124, 80, 96f) to listOf(5.9f, 195f, 145f, 17f, 0.9f, 5.1f),
-                Triple(118, 78, 92f) to listOf(5.4f, 180f, 130f, 15f, 0.85f, 4.9f)
-            )
-
-            sampleData.forEachIndexed { i, (bpAndSugar, labValues) ->
-                calendar.timeInMillis = System.currentTimeMillis()
-                calendar.add(Calendar.DAY_OF_YEAR, -(6 - i) * 3) // Every 3 days
-
-                val record = HealthRecord(
-                    timestamp = calendar.timeInMillis,
-                    systolic = bpAndSugar.first,
-                    diastolic = bpAndSugar.second,
-                    bloodGlucose = bpAndSugar.third,
-                    bloodGlucoseType = if (i % 2 == 0) "FASTING" else "RANDOM",
-                    uricAcid = labValues[0],
-                    totalCholesterol = labValues[1],
-                    triglycerides = labValues[2],
-                    ureumBun = labValues[3],
-                    creatinine = labValues[4],
-                    fibroScanKpa = labValues[5],
-                    notes = if (i == 3) "Setelah makan seafood berlebih, ada sedikit pusing" else "Pemeriksaan rutin berkala",
-                    patientName = _patientName.value
-                )
-                sampleList.add(record)
-            }
-
-            repository.insertAll(sampleList)
-            _snackbarMessage.value = "7 data simulasi riwayat pemeriksaan berhasil ditambahkan."
-        }
-    }
 }

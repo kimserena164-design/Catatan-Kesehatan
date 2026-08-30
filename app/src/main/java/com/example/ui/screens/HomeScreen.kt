@@ -100,7 +100,6 @@ fun HomeScreen(
     onNavigateToPdf: () -> Unit,
     onNavigateToBackup: () -> Unit,
     onOpenReminderDialog: () -> Unit,
-    onLoadSampleData: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val dateFormat = remember { SimpleDateFormat("dd MMMM yyyy, HH:mm", Locale("id", "ID")) }
@@ -146,7 +145,6 @@ fun HomeScreen(
                     isDarkMode = isDarkMode,
                     onToggleDarkMode = onToggleDarkMode,
                     onOpenReminderDialog = onOpenReminderDialog,
-                    onLoadSampleData = onLoadSampleData,
                     recordCount = records.size
                 )
             }
@@ -160,8 +158,7 @@ fun HomeScreen(
                     )
                 } else {
                     EmptyHeroBentoCard(
-                        onOpenAddDialog = onOpenAddDialog,
-                        onLoadSampleData = onLoadSampleData
+                        onOpenAddDialog = onOpenAddDialog
                     )
                 }
             }
@@ -293,7 +290,6 @@ private fun TopHeaderCard(
     isDarkMode: Boolean,
     onToggleDarkMode: () -> Unit,
     onOpenReminderDialog: () -> Unit,
-    onLoadSampleData: () -> Unit,
     recordCount: Int
 ) {
     Card(
@@ -656,16 +652,15 @@ private fun BentoMiniChip(
 
 @Composable
 private fun EmptyHeroBentoCard(
-    onOpenAddDialog: () -> Unit,
-    onLoadSampleData: () -> Unit
+    onOpenAddDialog: () -> Unit
 ) {
     Card(
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = AppTheme.colors.cardSurface),
         shape = RoundedCornerShape(26.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .border(1.dp, BentoBorder, RoundedCornerShape(26.dp))
+            .border(1.dp, AppTheme.colors.border, RoundedCornerShape(26.dp))
     ) {
         Column(
             modifier = Modifier
@@ -677,13 +672,13 @@ private fun EmptyHeroBentoCard(
                 modifier = Modifier
                     .size(54.dp)
                     .clip(RoundedCornerShape(18.dp))
-                    .background(BentoCardBlue),
+                    .background(AppTheme.colors.cardBlue),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Default.Favorite,
                     contentDescription = null,
-                    tint = BentoCardBlueAccent,
+                    tint = AppTheme.colors.cardBlueAccent,
                     modifier = Modifier.size(28.dp)
                 )
             }
@@ -692,35 +687,28 @@ private fun EmptyHeroBentoCard(
                 text = "Mulai Rekam Kesehatan Anda",
                 fontWeight = FontWeight.ExtraBold,
                 fontSize = 17.sp,
-                color = BentoNavyDark
+                color = AppTheme.colors.textTitle
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = "Pantau 7 parameter penting: Tekanan Darah, Gula Darah, Asam Urat, Kolesterol, Trigliserida, Ginjal, dan FibroScan dengan penyimpanan Room Database lokal.",
                 fontSize = 12.sp,
-                color = TextSecondary,
+                color = AppTheme.colors.textSecondary,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 lineHeight = 18.sp
             )
             Spacer(modifier = Modifier.height(18.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Button(
-                    onClick = onOpenAddDialog,
-                    shape = RoundedCornerShape(16.dp),
-                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                        containerColor = BentoPrimaryIndigo
-                    ),
-                    modifier = Modifier.testTag("empty_hero_add_button")
-                ) {
-                    Text("Input Data Baru", fontWeight = FontWeight.Bold)
-                }
-                OutlinedButton(
-                    onClick = onLoadSampleData,
-                    shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier.testTag("empty_hero_sample_button")
-                ) {
-                    Text("Muat Data Simulasi", fontWeight = FontWeight.SemiBold)
-                }
+            Button(
+                onClick = onOpenAddDialog,
+                shape = RoundedCornerShape(16.dp),
+                colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                    containerColor = BentoPrimaryIndigo
+                ),
+                modifier = Modifier.testTag("empty_hero_add_button")
+            ) {
+                Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(6.dp))
+                Text("Input Data Pemeriksaan Baru", fontWeight = FontWeight.Bold)
             }
         }
     }

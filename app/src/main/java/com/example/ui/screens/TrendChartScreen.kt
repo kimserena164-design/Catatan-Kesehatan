@@ -96,7 +96,6 @@ fun TrendChartScreen(
     selectedParam: HealthParameterType,
     onSelectParam: (HealthParameterType) -> Unit,
     onOpenAddDialog: () -> Unit,
-    onLoadSampleData: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val dateFormat = remember { SimpleDateFormat("dd/MM", Locale.getDefault()) }
@@ -260,13 +259,13 @@ fun TrendChartScreen(
                         modifier = Modifier
                             .size(54.dp)
                             .clip(RoundedCornerShape(18.dp))
-                            .background(BentoCardBlue),
+                            .background(AppTheme.colors.cardBlue),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Default.Analytics,
                             contentDescription = null,
-                            tint = BentoCardBlueAccent,
+                            tint = AppTheme.colors.cardBlueAccent,
                             modifier = Modifier.size(28.dp)
                         )
                     }
@@ -275,40 +274,27 @@ fun TrendChartScreen(
                         text = "Belum Ada Data untuk ${selectedParam.title}",
                         fontWeight = FontWeight.ExtraBold,
                         fontSize = 16.sp,
-                        color = BentoNavyDark
+                        color = AppTheme.colors.textTitle
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "Tambahkan catatan baru atau muat data simulasi untuk melihat visualisasi grafik garis.",
+                        text = "Tambahkan catatan pemeriksaan baru untuk melihat visualisasi grafik tren.",
                         fontSize = 12.sp,
-                        color = TextSecondary,
+                        color = AppTheme.colors.textSecondary,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center
                     )
                     Spacer(modifier = Modifier.height(18.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Button(
-                            onClick = onOpenAddDialog,
-                            shape = RoundedCornerShape(16.dp),
-                            colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                                containerColor = BentoPrimaryIndigo
-                            ),
-                            modifier = Modifier.testTag("add_data_from_chart_empty")
-                        ) {
-                            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text("Input Data", fontWeight = FontWeight.Bold)
-                        }
-                        Button(
-                            onClick = onLoadSampleData,
-                            shape = RoundedCornerShape(16.dp),
-                            colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                                containerColor = BentoCardBlue,
-                                contentColor = BentoCardBlueText
-                            ),
-                            modifier = Modifier.testTag("load_sample_from_chart_empty")
-                        ) {
-                            Text("Muat Contoh Data", fontWeight = FontWeight.SemiBold)
-                        }
+                    Button(
+                        onClick = onOpenAddDialog,
+                        shape = RoundedCornerShape(16.dp),
+                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                            containerColor = BentoPrimaryIndigo
+                        ),
+                        modifier = Modifier.testTag("add_data_from_chart_empty")
+                    ) {
+                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Input Data Pemeriksaan", fontWeight = FontWeight.Bold)
                     }
                 }
             }

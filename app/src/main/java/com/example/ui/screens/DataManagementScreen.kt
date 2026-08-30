@@ -80,7 +80,6 @@ fun DataManagementScreen(
     onExportBackup: (Uri) -> Unit,
     onImportRestore: (Uri, Boolean) -> Unit,
     onResetState: () -> Unit,
-    onPopulateSampleData: () -> Unit,
     onDeleteAllData: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -494,26 +493,18 @@ fun DataManagementScreen(
         ) {
             Column(modifier = Modifier.padding(18.dp)) {
                 Text(
-                    text = "3. Alat Uji & Pemeliharaan",
+                    text = "3. Pemeliharaan & Reset Database",
                     fontWeight = FontWeight.Bold,
                     fontSize = 15.sp,
                     color = AppTheme.colors.textTitle
                 )
-                Spacer(modifier = Modifier.height(10.dp))
-
-                OutlinedButton(
-                    onClick = onPopulateSampleData,
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("populate_sample_data_button")
-                ) {
-                    Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Muat 7 Data Simulasi Rekam Medis", fontWeight = FontWeight.SemiBold)
-                }
-
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = "Gunakan tombol di bawah ini jika Anda ingin mengosongkan seluruh riwayat rekam medis di database lokal.",
+                    fontSize = 12.sp,
+                    color = AppTheme.colors.textSecondary
+                )
+                Spacer(modifier = Modifier.height(14.dp))
 
                 OutlinedButton(
                     onClick = { showDeleteConfirmDialog = true },

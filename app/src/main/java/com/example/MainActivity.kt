@@ -249,8 +249,7 @@ fun HealthAppRoot(viewModel: HealthViewModel) {
                         onNavigateToTrend = { viewModel.selectTab(1) },
                         onNavigateToPdf = { viewModel.selectTab(2) },
                         onNavigateToBackup = { viewModel.selectTab(3) },
-                        onOpenReminderDialog = { showReminderModal = true },
-                        onLoadSampleData = { viewModel.populateSampleData() }
+                        onOpenReminderDialog = { showReminderModal = true }
                     )
                 }
                 1 -> {
@@ -261,8 +260,7 @@ fun HealthAppRoot(viewModel: HealthViewModel) {
                         onOpenAddDialog = {
                             editingRecord = null
                             showInputModal = true
-                        },
-                        onLoadSampleData = { viewModel.populateSampleData() }
+                        }
                     )
                 }
                 2 -> {
@@ -284,7 +282,6 @@ fun HealthAppRoot(viewModel: HealthViewModel) {
                         onExportBackup = { uri -> viewModel.exportBackup(context, uri) },
                         onImportRestore = { uri, replace -> viewModel.restoreBackup(context, uri, replace) },
                         onResetState = { viewModel.resetBackupRestoreState() },
-                        onPopulateSampleData = { viewModel.populateSampleData() },
                         onDeleteAllData = { viewModel.deleteAllRecords() }
                     )
                 }

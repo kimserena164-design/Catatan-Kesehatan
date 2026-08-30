@@ -1,7 +1,9 @@
 package com.example.ui.components
 
+import android.app.Activity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,8 +13,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -23,18 +28,23 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,6 +53,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -50,8 +61,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.core.view.WindowCompat
 import com.example.data.model.HealthRecord
 import com.example.data.model.HealthStatusLevel
+import com.example.ui.theme.AppTheme
+import com.example.ui.theme.BentoPrimaryIndigo
 import com.example.util.HealthEvaluationHelper
 import com.example.util.HealthThresholdHelper
 import java.text.SimpleDateFormat
@@ -153,103 +168,180 @@ fun InputRecordDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
-        Surface(
+        val dialogView = LocalView.current
+        val isDarkTheme = AppTheme.colors.isDark
+        SideEffect {
+            val window = (dialogView.parent as? DialogWindowProvider)?.window ?: (dialogView.context as? Activity)?.window
+            if (window != null) {
+                WindowCompat.getInsetsController(window, window.decorView).apply {
+                    isAppearanceLightStatusBars = !isDarkTheme
+                    isAppearanceLightNavigationBars = !isDarkTheme
+                }
+            }
+        }
+
+        Scaffold(
             modifier = Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-            ) {
-                // Top App Bar
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.surface)
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                .background(AppTheme.colors.background),
+            containerColor = AppTheme.colors.background,
+            topBar = {
+                Surface(
+                    color = AppTheme.colors.cardSurface,
+                    tonalElevation = 2.dp,
+                    shadowElevation = 2.dp,
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .statusBarsPadding()
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                         IconButton(
                             onClick = onDismiss,
                             modifier = Modifier.testTag("close_input_button")
                         ) {
-                            Icon(Icons.Default.Close, contentDescription = "Tutup")
-                        }
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = if (initialRecord == null) "Input Rekam Kesehatan" else "Edit Catatan Kesehatan",
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-
-                    Button(
-                        onClick = {
-                            val record = (initialRecord ?: HealthRecord()).copy(
-                                systolic = systolicText.toIntOrNull(),
-                                diastolic = diastolicText.toIntOrNull(),
-                                bloodGlucose = bloodGlucoseText.toFloatOrNull(),
-                                bloodGlucoseType = bloodGlucoseType,
-                                uricAcid = uricAcidText.toFloatOrNull(),
-                                totalCholesterol = totalCholesterolText.toFloatOrNull(),
-                                triglycerides = triglyceridesText.toFloatOrNull(),
-                                ureumBun = ureumText.toFloatOrNull(),
-                                creatinine = creatinineText.toFloatOrNull(),
-                                fibroScanKpa = fibroScanText.toFloatOrNull(),
-                                notes = notesText.trim(),
-                                patientName = patientNameText.trim().ifEmpty { "Pengguna" },
-                                timestamp = initialRecord?.timestamp ?: System.currentTimeMillis()
+                            Icon(
+                                imageVector = Icons.Default.Close,
+                                contentDescription = "Tutup",
+                                tint = AppTheme.colors.textPrimary
                             )
-                            onSave(record)
-                        },
-                        enabled = hasAnyFieldFilled,
-                        modifier = Modifier.testTag("save_record_button")
-                    ) {
-                        Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(18.dp))
+                        }
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Simpan")
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = if (initialRecord == null) "Input Rekam Kesehatan" else "Edit Catatan Kesehatan",
+                                fontSize = 17.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = AppTheme.colors.textTitle
+                            )
+                            Text(
+                                text = "Isi parameter hasil lab & pemeriksaan medis",
+                                fontSize = 11.sp,
+                                color = AppTheme.colors.textSecondary
+                            )
+                        }
+                    }
+                }
+            },
+            bottomBar = {
+                Surface(
+                    color = AppTheme.colors.cardSurface,
+                    tonalElevation = 6.dp,
+                    shadowElevation = 8.dp,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .border(1.dp, AppTheme.colors.border)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .navigationBarsPadding()
+                            .imePadding()
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        OutlinedButton(
+                            onClick = onDismiss,
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(50.dp)
+                        ) {
+                            Text(
+                                text = "Batal",
+                                fontWeight = FontWeight.SemiBold,
+                                color = AppTheme.colors.textPrimary
+                            )
+                        }
+
+                        Button(
+                            onClick = {
+                                val record = (initialRecord ?: HealthRecord()).copy(
+                                    systolic = systolicText.toIntOrNull(),
+                                    diastolic = diastolicText.toIntOrNull(),
+                                    bloodGlucose = bloodGlucoseText.toFloatOrNull(),
+                                    bloodGlucoseType = bloodGlucoseType,
+                                    uricAcid = uricAcidText.toFloatOrNull(),
+                                    totalCholesterol = totalCholesterolText.toFloatOrNull(),
+                                    triglycerides = triglyceridesText.toFloatOrNull(),
+                                    ureumBun = ureumText.toFloatOrNull(),
+                                    creatinine = creatinineText.toFloatOrNull(),
+                                    fibroScanKpa = fibroScanText.toFloatOrNull(),
+                                    notes = notesText.trim(),
+                                    patientName = patientNameText.trim().ifEmpty { "Pengguna" },
+                                    timestamp = initialRecord?.timestamp ?: System.currentTimeMillis()
+                                )
+                                onSave(record)
+                            },
+                            enabled = hasAnyFieldFilled,
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = BentoPrimaryIndigo
+                            ),
+                            modifier = Modifier
+                                .weight(1.8f)
+                                .height(50.dp)
+                                .testTag("save_record_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Save,
+                                contentDescription = null,
+                                modifier = Modifier.size(19.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = if (initialRecord == null) "Simpan Catatan" else "Perbarui Catatan",
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 14.sp
+                            )
+                        }
+                    }
+                }
+            }
+        ) { paddingValues ->
+            // Scrollable Form Content
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+                    .imePadding()
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                // Header tip
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = AppTheme.colors.cardSurfaceVariant),
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .border(1.dp, AppTheme.colors.border, RoundedCornerShape(16.dp))
+                ) {
+                    Row(
+                        modifier = Modifier.padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Info,
+                            contentDescription = null,
+                            tint = BentoPrimaryIndigo,
+                            modifier = Modifier.size(22.dp)
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Text(
+                            text = "Isi parameter kesehatan yang telah diperiksa. Sistem akan otomatis mengevaluasi rentang normal & batas risiko secara real-time.",
+                            fontSize = 12.sp,
+                            color = AppTheme.colors.textSecondary,
+                            lineHeight = 16.sp
+                        )
                     }
                 }
 
-                // Scrollable Form Content
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f)
-                        .verticalScroll(rememberScrollState())
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    // Header tip
-                    Card(
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)),
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Info,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Text(
-                                text = "Isi parameter kesehatan yang telah diperiksa. Sistem akan otomatis mengevaluasi rentang normal secara real-time.",
-                                fontSize = 12.sp,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
-                            )
-                        }
-                    }
-
-                    // Section 1: Tekanan Darah (Sistolik & Diastolik)
+                // Section 1: Tekanan Darah (Sistolik & Diastolik)
                     ParameterSectionCard(
                         title = "1. Tekanan Darah",
                         normalGuideline = "Rentang Aman: ${HealthThresholdHelper.BP_SAFE_RANGE_TEXT}"
@@ -488,7 +580,6 @@ fun InputRecordDialog(
             }
         }
     }
-}
 
 @Composable
 private fun ParameterSectionCard(
@@ -497,22 +588,25 @@ private fun ParameterSectionCard(
     content: @Composable () -> Unit
 ) {
     Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        shape = RoundedCornerShape(16.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        modifier = Modifier.fillMaxWidth()
+        colors = CardDefaults.cardColors(containerColor = AppTheme.colors.cardSurface),
+        shape = RoundedCornerShape(18.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(1.dp, AppTheme.colors.border, RoundedCornerShape(18.dp))
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
                 text = title,
                 fontWeight = FontWeight.Bold,
                 fontSize = 15.sp,
-                color = MaterialTheme.colorScheme.primary
+                color = BentoPrimaryIndigo
             )
+            Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = normalGuideline,
                 fontSize = 11.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = AppTheme.colors.textSecondary
             )
             Spacer(modifier = Modifier.height(12.dp))
             content()
