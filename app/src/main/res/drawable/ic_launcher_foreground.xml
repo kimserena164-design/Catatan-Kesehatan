@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Medical Shield / Heart Background -->
+    <path
+        android:fillColor="#E0F2F1"
+        android:pathData="M54,26 C68,26 78,35 78,48 C78,63 59,76 54,80 C49,76 30,63 30,48 C30,35 40,26 54,26 Z" />
+    
+    <!-- Heartbeat Pulse Line Inside -->
+    <path
+        android:strokeColor="#00796B"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000"
+        android:pathData="M35,49 L43,49 L47,40 L52,60 L57,44 L61,51 L71,51" />
+
+    <!-- Plus / Cross Accent -->
+    <path
+        android:fillColor="#FF5252"
+        android:pathData="M54,32 L58,32 L58,36 L62,36 L62,40 L58,40 L58,44 L54,44 L54,40 L50,40 L50,36 L54,36 Z" />
+</vector>

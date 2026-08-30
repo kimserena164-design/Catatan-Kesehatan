@@ -1,0 +1,521 @@
+package com.example.ui.components
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Save
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.example.data.model.HealthRecord
+import com.example.data.model.HealthStatusLevel
+import com.example.util.HealthEvaluationHelper
+import com.example.util.HealthThresholdHelper
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun InputRecordDialog(
+    initialRecord: HealthRecord? = null,
+    onDismiss: () -> Unit,
+    onSave: (HealthRecord) -> Unit
+) {
+    // Form fields
+    var systolicText by remember { mutableStateOf(initialRecord?.systolic?.toString() ?: "") }
+    var diastolicText by remember { mutableStateOf(initialRecord?.diastolic?.toString() ?: "") }
+    var bloodGlucoseText by remember { mutableStateOf(initialRecord?.bloodGlucose?.toString() ?: "") }
+    var bloodGlucoseType by remember { mutableStateOf(initialRecord?.bloodGlucoseType ?: "FASTING") }
+    var uricAcidText by remember { mutableStateOf(initialRecord?.uricAcid?.toString() ?: "") }
+    var totalCholesterolText by remember { mutableStateOf(initialRecord?.totalCholesterol?.toString() ?: "") }
+    var triglyceridesText by remember { mutableStateOf(initialRecord?.triglycerides?.toString() ?: "") }
+    var ureumText by remember { mutableStateOf(initialRecord?.ureumBun?.toString() ?: "") }
+    var creatinineText by remember { mutableStateOf(initialRecord?.creatinine?.toString() ?: "") }
+    var fibroScanText by remember { mutableStateOf(initialRecord?.fibroScanKpa?.toString() ?: "") }
+    var notesText by remember { mutableStateOf(initialRecord?.notes ?: "") }
+    var patientNameText by remember { mutableStateOf(initialRecord?.patientName ?: "Pengguna") }
+
+    // Live Evaluations
+    val bpEval by remember(systolicText, diastolicText) {
+        derivedStateOf {
+            val sys = systolicText.toIntOrNull()
+            val dia = diastolicText.toIntOrNull()
+            HealthEvaluationHelper.evaluateBloodPressure(sys, dia)
+        }
+    }
+
+    val glucoseEval by remember(bloodGlucoseText, bloodGlucoseType) {
+        derivedStateOf {
+            val gluc = bloodGlucoseText.toFloatOrNull()
+            HealthEvaluationHelper.evaluateBloodGlucose(gluc, bloodGlucoseType)
+        }
+    }
+
+    val uricEval by remember(uricAcidText) {
+        derivedStateOf {
+            val uric = uricAcidText.toFloatOrNull()
+            HealthEvaluationHelper.evaluateUricAcid(uric)
+        }
+    }
+
+    val cholEval by remember(totalCholesterolText) {
+        derivedStateOf {
+            val chol = totalCholesterolText.toFloatOrNull()
+            HealthEvaluationHelper.evaluateTotalCholesterol(chol)
+        }
+    }
+
+    val trigEval by remember(triglyceridesText) {
+        derivedStateOf {
+            val trig = triglyceridesText.toFloatOrNull()
+            HealthEvaluationHelper.evaluateTriglycerides(trig)
+        }
+    }
+
+    val ureumEval by remember(ureumText) {
+        derivedStateOf {
+            val ur = ureumText.toFloatOrNull()
+            HealthEvaluationHelper.evaluateKidneyUreum(ur)
+        }
+    }
+
+    val creatinineEval by remember(creatinineText) {
+        derivedStateOf {
+            val cr = creatinineText.toFloatOrNull()
+            HealthEvaluationHelper.evaluateKidneyCreatinine(cr)
+        }
+    }
+
+    val fibroEval by remember(fibroScanText) {
+        derivedStateOf {
+            val fb = fibroScanText.toFloatOrNull()
+            HealthEvaluationHelper.evaluateFibroScan(fb)
+        }
+    }
+
+    val hasAnyFieldFilled by remember(
+        systolicText, diastolicText, bloodGlucoseText, uricAcidText,
+        totalCholesterolText, triglyceridesText, ureumText, creatinineText, fibroScanText
+    ) {
+        derivedStateOf {
+            systolicText.isNotBlank() || diastolicText.isNotBlank() ||
+                    bloodGlucoseText.isNotBlank() || uricAcidText.isNotBlank() ||
+                    totalCholesterolText.isNotBlank() || triglyceridesText.isNotBlank() ||
+                    ureumText.isNotBlank() || creatinineText.isNotBlank() || fibroScanText.isNotBlank()
+        }
+    }
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+            ) {
+                // Top App Bar
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.surface)
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(
+                            onClick = onDismiss,
+                            modifier = Modifier.testTag("close_input_button")
+                        ) {
+                            Icon(Icons.Default.Close, contentDescription = "Tutup")
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = if (initialRecord == null) "Input Rekam Kesehatan" else "Edit Catatan Kesehatan",
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+
+                    Button(
+                        onClick = {
+                            val record = (initialRecord ?: HealthRecord()).copy(
+                                systolic = systolicText.toIntOrNull(),
+                                diastolic = diastolicText.toIntOrNull(),
+                                bloodGlucose = bloodGlucoseText.toFloatOrNull(),
+                                bloodGlucoseType = bloodGlucoseType,
+                                uricAcid = uricAcidText.toFloatOrNull(),
+                                totalCholesterol = totalCholesterolText.toFloatOrNull(),
+                                triglycerides = triglyceridesText.toFloatOrNull(),
+                                ureumBun = ureumText.toFloatOrNull(),
+                                creatinine = creatinineText.toFloatOrNull(),
+                                fibroScanKpa = fibroScanText.toFloatOrNull(),
+                                notes = notesText.trim(),
+                                patientName = patientNameText.trim().ifEmpty { "Pengguna" },
+                                timestamp = initialRecord?.timestamp ?: System.currentTimeMillis()
+                            )
+                            onSave(record)
+                        },
+                        enabled = hasAnyFieldFilled,
+                        modifier = Modifier.testTag("save_record_button")
+                    ) {
+                        Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Simpan")
+                    }
+                }
+
+                // Scrollable Form Content
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState())
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    // Header tip
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Info,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Text(
+                                text = "Isi parameter kesehatan yang telah diperiksa. Sistem akan otomatis mengevaluasi rentang normal secara real-time.",
+                                fontSize = 12.sp,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                        }
+                    }
+
+                    // Section 1: Tekanan Darah (Sistolik & Diastolik)
+                    ParameterSectionCard(
+                        title = "1. Tekanan Darah",
+                        normalGuideline = "Rentang Aman: ${HealthThresholdHelper.BP_SAFE_RANGE_TEXT}"
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            OutlinedTextField(
+                                value = systolicText,
+                                onValueChange = { systolicText = it.filter { ch -> ch.isDigit() } },
+                                label = { Text("Sistolik (mmHg)") },
+                                placeholder = { Text("misal: 120") },
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("input_systolic"),
+                                singleLine = true
+                            )
+                            OutlinedTextField(
+                                value = diastolicText,
+                                onValueChange = { diastolicText = it.filter { ch -> ch.isDigit() } },
+                                label = { Text("Diastolik (mmHg)") },
+                                placeholder = { Text("misal: 80") },
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("input_diastolic"),
+                                singleLine = true
+                            )
+                        }
+                        bpEval?.let { eval ->
+                            Spacer(modifier = Modifier.height(8.dp))
+                            HealthStatusBadge(status = eval.status, label = "${eval.statusLabel}: ${eval.message}")
+                        }
+                    }
+
+                    // Section 2: Gula Darah (Sewaktu / Puasa)
+                    ParameterSectionCard(
+                        title = "2. Gula Darah",
+                        normalGuideline = "Rentang Aman: Puasa ${HealthThresholdHelper.GLUCOSE_FASTING_SAFE_RANGE_TEXT} | Sewaktu ${HealthThresholdHelper.GLUCOSE_RANDOM_SAFE_RANGE_TEXT}"
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            FilterChip(
+                                selected = bloodGlucoseType == "FASTING",
+                                onClick = { bloodGlucoseType = "FASTING" },
+                                label = { Text("Puasa (Fasting)") },
+                                modifier = Modifier.testTag("chip_glucose_fasting")
+                            )
+                            FilterChip(
+                                selected = bloodGlucoseType == "RANDOM",
+                                onClick = { bloodGlucoseType = "RANDOM" },
+                                label = { Text("Sewaktu (Random)") },
+                                modifier = Modifier.testTag("chip_glucose_random")
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(8.dp))
+                        OutlinedTextField(
+                            value = bloodGlucoseText,
+                            onValueChange = { bloodGlucoseText = it.filter { ch -> ch.isDigit() || ch == '.' } },
+                            label = { Text("Kadar Gula Darah (mg/dL)") },
+                            placeholder = { Text("misal: 95") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("input_blood_glucose"),
+                            singleLine = true
+                        )
+
+                        glucoseEval?.let { eval ->
+                            Spacer(modifier = Modifier.height(8.dp))
+                            HealthStatusBadge(status = eval.status, label = "${eval.statusLabel}: ${eval.message}")
+                        }
+                    }
+
+                    // Section 3: Profil Lipid (Asam Urat, Kolesterol Total, Trigliserida)
+                    ParameterSectionCard(
+                        title = "3. Asam Urat & Profil Lipid",
+                        normalGuideline = "Asam Urat: ${HealthThresholdHelper.URIC_ACID_SAFE_RANGE_TEXT} | Kolesterol: ${HealthThresholdHelper.CHOLESTEROL_SAFE_RANGE_TEXT} | Trigliserida: ${HealthThresholdHelper.TRIGLYCERIDES_SAFE_RANGE_TEXT}"
+                    ) {
+                        // Asam Urat
+                        OutlinedTextField(
+                            value = uricAcidText,
+                            onValueChange = { uricAcidText = it.filter { ch -> ch.isDigit() || ch == '.' } },
+                            label = { Text("Asam Urat (mg/dL)") },
+                            placeholder = { Text("misal: 5.5") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("input_uric_acid"),
+                            singleLine = true
+                        )
+                        uricEval?.let { eval ->
+                            Spacer(modifier = Modifier.height(6.dp))
+                            HealthStatusBadge(status = eval.status, label = "${eval.statusLabel}: ${eval.message}")
+                        }
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        // Kolesterol Total
+                        OutlinedTextField(
+                            value = totalCholesterolText,
+                            onValueChange = { totalCholesterolText = it.filter { ch -> ch.isDigit() || ch == '.' } },
+                            label = { Text("Kolesterol Total (mg/dL)") },
+                            placeholder = { Text("misal: 185") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("input_total_cholesterol"),
+                            singleLine = true
+                        )
+                        cholEval?.let { eval ->
+                            Spacer(modifier = Modifier.height(6.dp))
+                            HealthStatusBadge(status = eval.status, label = "${eval.statusLabel}: ${eval.message}")
+                        }
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        // Trigliserida
+                        OutlinedTextField(
+                            value = triglyceridesText,
+                            onValueChange = { triglyceridesText = it.filter { ch -> ch.isDigit() || ch == '.' } },
+                            label = { Text("Trigliserida (mg/dL)") },
+                            placeholder = { Text("misal: 130") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("input_triglycerides"),
+                            singleLine = true
+                        )
+                        trigEval?.let { eval ->
+                            Spacer(modifier = Modifier.height(6.dp))
+                            HealthStatusBadge(status = eval.status, label = "${eval.statusLabel}: ${eval.message}")
+                        }
+                    }
+
+                    // Section 4: Fungsi Ginjal (Ureum / BUN & Kreatinin)
+                    ParameterSectionCard(
+                        title = "4. Kesehatan Ginjal",
+                        normalGuideline = "Ureum/BUN: ${HealthThresholdHelper.KIDNEY_UREUM_SAFE_RANGE_TEXT} | Kreatinin: ${HealthThresholdHelper.KIDNEY_CREATININE_SAFE_RANGE_TEXT}"
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            OutlinedTextField(
+                                value = ureumText,
+                                onValueChange = { ureumText = it.filter { ch -> ch.isDigit() || ch == '.' } },
+                                label = { Text("Ureum / BUN (mg/dL)") },
+                                placeholder = { Text("misal: 15.0") },
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("input_ureum"),
+                                singleLine = true
+                            )
+                            OutlinedTextField(
+                                value = creatinineText,
+                                onValueChange = { creatinineText = it.filter { ch -> ch.isDigit() || ch == '.' } },
+                                label = { Text("Kreatinin (mg/dL)") },
+                                placeholder = { Text("misal: 0.9") },
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("input_creatinine"),
+                                singleLine = true
+                            )
+                        }
+
+                        ureumEval?.let { eval ->
+                            Spacer(modifier = Modifier.height(6.dp))
+                            HealthStatusBadge(status = eval.status, label = "Ureum ${eval.statusLabel}: ${eval.message}")
+                        }
+                        creatinineEval?.let { eval ->
+                            Spacer(modifier = Modifier.height(6.dp))
+                            HealthStatusBadge(status = eval.status, label = "Kreatinin ${eval.statusLabel}: ${eval.message}")
+                        }
+                    }
+
+                    // Section 5: Fibro Scan Hati (Skor kPa)
+                    ParameterSectionCard(
+                        title = "5. Fibro Scan Hati",
+                        normalGuideline = "Rentang Normal: ${HealthThresholdHelper.FIBROSCAN_SAFE_RANGE_TEXT}"
+                    ) {
+                        OutlinedTextField(
+                            value = fibroScanText,
+                            onValueChange = { fibroScanText = it.filter { ch -> ch.isDigit() || ch == '.' } },
+                            label = { Text("Skor Fibro Scan (kPa)") },
+                            placeholder = { Text("misal: 4.8") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("input_fibro_scan"),
+                            singleLine = true
+                        )
+                        fibroEval?.let { eval ->
+                            Spacer(modifier = Modifier.height(6.dp))
+                            HealthStatusBadge(status = eval.status, label = "${eval.statusLabel}: ${eval.message}")
+                        }
+                    }
+
+                    // Section 6: Catatan Tambahan & Nama Pasien
+                    ParameterSectionCard(
+                        title = "6. Informasi Tambahan",
+                        normalGuideline = "Catatan keluhan, obat yang dikonsumsi, atau kondisi tubuh"
+                    ) {
+                        OutlinedTextField(
+                            value = patientNameText,
+                            onValueChange = { patientNameText = it },
+                            label = { Text("Nama Pengguna / Pasien") },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true
+                        )
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        OutlinedTextField(
+                            value = notesText,
+                            onValueChange = { notesText = it },
+                            label = { Text("Catatan / Keluhan (Opsional)") },
+                            placeholder = { Text("Contoh: Setelah berpuasa 10 jam, tubuh terasa bugar...") },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("input_notes"),
+                            minLines = 2,
+                            maxLines = 4
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ParameterSectionCard(
+    title: String,
+    normalGuideline: String,
+    content: @Composable () -> Unit
+) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        shape = RoundedCornerShape(16.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = title,
+                fontWeight = FontWeight.Bold,
+                fontSize = 15.sp,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Text(
+                text = normalGuideline,
+                fontSize = 11.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            content()
+        }
+    }
+}

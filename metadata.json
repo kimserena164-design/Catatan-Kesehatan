@@ -1,0 +1,6 @@
+{
+  "name": "Catatan Kesehatan",
+  "description": "Aplikasi pencatatan dan monitoring parameter kesehatan (Tekanan Darah, Gula Darah, Asam Urat, Kolesterol, Trigliserida, Ginjal, FibroScan) dengan Room Database, notifikasi peringatan, grafik tren, backup & restore JSON, dan ekspor laporan PDF.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
