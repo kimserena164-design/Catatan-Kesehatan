@@ -10,10 +10,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -53,6 +56,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -166,13 +170,17 @@ fun InputRecordDialog(
 
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = false
+        )
     ) {
         val dialogView = LocalView.current
         val isDarkTheme = AppTheme.colors.isDark
         SideEffect {
             val window = (dialogView.parent as? DialogWindowProvider)?.window ?: (dialogView.context as? Activity)?.window
             if (window != null) {
+                WindowCompat.setDecorFitsSystemWindows(window, false)
                 WindowCompat.getInsetsController(window, window.decorView).apply {
                     isAppearanceLightStatusBars = !isDarkTheme
                     isAppearanceLightNavigationBars = !isDarkTheme
@@ -185,6 +193,7 @@ fun InputRecordDialog(
                 .fillMaxSize()
                 .background(AppTheme.colors.background),
             containerColor = AppTheme.colors.background,
+            contentWindowInsets = WindowInsets(0, 0, 0, 0),
             topBar = {
                 Surface(
                     color = AppTheme.colors.cardSurface,
@@ -235,69 +244,76 @@ fun InputRecordDialog(
                         .fillMaxWidth()
                         .border(1.dp, AppTheme.colors.border)
                 ) {
-                    Row(
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .navigationBarsPadding()
                             .imePadding()
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                            .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 32.dp)
                     ) {
-                        OutlinedButton(
-                            onClick = onDismiss,
-                            shape = RoundedCornerShape(14.dp),
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(50.dp)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                text = "Batal",
-                                fontWeight = FontWeight.SemiBold,
-                                color = AppTheme.colors.textPrimary
-                            )
-                        }
-
-                        Button(
-                            onClick = {
-                                val record = (initialRecord ?: HealthRecord()).copy(
-                                    systolic = systolicText.toIntOrNull(),
-                                    diastolic = diastolicText.toIntOrNull(),
-                                    bloodGlucose = bloodGlucoseText.toFloatOrNull(),
-                                    bloodGlucoseType = bloodGlucoseType,
-                                    uricAcid = uricAcidText.toFloatOrNull(),
-                                    totalCholesterol = totalCholesterolText.toFloatOrNull(),
-                                    triglycerides = triglyceridesText.toFloatOrNull(),
-                                    ureumBun = ureumText.toFloatOrNull(),
-                                    creatinine = creatinineText.toFloatOrNull(),
-                                    fibroScanKpa = fibroScanText.toFloatOrNull(),
-                                    notes = notesText.trim(),
-                                    patientName = patientNameText.trim().ifEmpty { "Pengguna" },
-                                    timestamp = initialRecord?.timestamp ?: System.currentTimeMillis()
+                            OutlinedButton(
+                                onClick = onDismiss,
+                                shape = RoundedCornerShape(14.dp),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(48.dp)
+                            ) {
+                                Text(
+                                    text = "Batal",
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = AppTheme.colors.textPrimary
                                 )
-                                onSave(record)
-                            },
-                            enabled = hasAnyFieldFilled,
-                            shape = RoundedCornerShape(14.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = BentoPrimaryIndigo
-                            ),
-                            modifier = Modifier
-                                .weight(1.8f)
-                                .height(50.dp)
-                                .testTag("save_record_button")
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Save,
-                                contentDescription = null,
-                                modifier = Modifier.size(19.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = if (initialRecord == null) "Simpan Catatan" else "Perbarui Catatan",
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 14.sp
-                            )
+                            }
+
+                            Button(
+                                onClick = {
+                                    val record = (initialRecord ?: HealthRecord()).copy(
+                                        systolic = systolicText.toIntOrNull(),
+                                        diastolic = diastolicText.toIntOrNull(),
+                                        bloodGlucose = bloodGlucoseText.toFloatOrNull(),
+                                        bloodGlucoseType = bloodGlucoseType,
+                                        uricAcid = uricAcidText.toFloatOrNull(),
+                                        totalCholesterol = totalCholesterolText.toFloatOrNull(),
+                                        triglycerides = triglyceridesText.toFloatOrNull(),
+                                        ureumBun = ureumText.toFloatOrNull(),
+                                        creatinine = creatinineText.toFloatOrNull(),
+                                        fibroScanKpa = fibroScanText.toFloatOrNull(),
+                                        notes = notesText.trim(),
+                                        patientName = patientNameText.trim().ifEmpty { "Pengguna" },
+                                        timestamp = initialRecord?.timestamp ?: System.currentTimeMillis()
+                                    )
+                                    onSave(record)
+                                },
+                                enabled = hasAnyFieldFilled,
+                                shape = RoundedCornerShape(14.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = BentoPrimaryIndigo,
+                                    contentColor = Color.White,
+                                    disabledContainerColor = BentoPrimaryIndigo.copy(alpha = 0.5f),
+                                    disabledContentColor = Color.White.copy(alpha = 0.8f)
+                                ),
+                                modifier = Modifier
+                                    .weight(1.8f)
+                                    .height(48.dp)
+                                    .testTag("save_record_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Save,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = if (initialRecord == null) "Simpan Catatan" else "Perbarui Catatan",
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 14.sp
+                                )
+                            }
                         }
                     }
                 }
