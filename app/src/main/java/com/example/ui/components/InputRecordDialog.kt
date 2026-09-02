@@ -87,13 +87,18 @@ fun InputRecordDialog(
     // Form fields
     var systolicText by remember { mutableStateOf(initialRecord?.systolic?.toString() ?: "") }
     var diastolicText by remember { mutableStateOf(initialRecord?.diastolic?.toString() ?: "") }
+    var heartRateText by remember { mutableStateOf(initialRecord?.heartRate?.toString() ?: "") }
     var bloodGlucoseText by remember { mutableStateOf(initialRecord?.bloodGlucose?.toString() ?: "") }
     var bloodGlucoseType by remember { mutableStateOf(initialRecord?.bloodGlucoseType ?: "FASTING") }
     var uricAcidText by remember { mutableStateOf(initialRecord?.uricAcid?.toString() ?: "") }
     var totalCholesterolText by remember { mutableStateOf(initialRecord?.totalCholesterol?.toString() ?: "") }
+    var hdlText by remember { mutableStateOf(initialRecord?.hdl?.toString() ?: "") }
+    var ldlText by remember { mutableStateOf(initialRecord?.ldl?.toString() ?: "") }
     var triglyceridesText by remember { mutableStateOf(initialRecord?.triglycerides?.toString() ?: "") }
     var ureumText by remember { mutableStateOf(initialRecord?.ureumBun?.toString() ?: "") }
     var creatinineText by remember { mutableStateOf(initialRecord?.creatinine?.toString() ?: "") }
+    var sgotText by remember { mutableStateOf(initialRecord?.sgot?.toString() ?: "") }
+    var sgptText by remember { mutableStateOf(initialRecord?.sgpt?.toString() ?: "") }
     var fibroScanText by remember { mutableStateOf(initialRecord?.fibroScanKpa?.toString() ?: "") }
     var notesText by remember { mutableStateOf(initialRecord?.notes ?: "") }
     var patientNameText by remember { mutableStateOf(initialRecord?.patientName ?: "Pengguna") }
@@ -104,6 +109,13 @@ fun InputRecordDialog(
             val sys = systolicText.toIntOrNull()
             val dia = diastolicText.toIntOrNull()
             HealthEvaluationHelper.evaluateBloodPressure(sys, dia)
+        }
+    }
+
+    val hrEval by remember(heartRateText) {
+        derivedStateOf {
+            val hr = heartRateText.toIntOrNull()
+            HealthEvaluationHelper.evaluateHeartRate(hr)
         }
     }
 
@@ -128,6 +140,20 @@ fun InputRecordDialog(
         }
     }
 
+    val hdlEval by remember(hdlText) {
+        derivedStateOf {
+            val h = hdlText.toFloatOrNull()
+            HealthEvaluationHelper.evaluateHdl(h)
+        }
+    }
+
+    val ldlEval by remember(ldlText) {
+        derivedStateOf {
+            val l = ldlText.toFloatOrNull()
+            HealthEvaluationHelper.evaluateLdl(l)
+        }
+    }
+
     val trigEval by remember(triglyceridesText) {
         derivedStateOf {
             val trig = triglyceridesText.toFloatOrNull()
@@ -149,6 +175,20 @@ fun InputRecordDialog(
         }
     }
 
+    val sgotEval by remember(sgotText) {
+        derivedStateOf {
+            val s = sgotText.toFloatOrNull()
+            HealthEvaluationHelper.evaluateSgot(s)
+        }
+    }
+
+    val sgptEval by remember(sgptText) {
+        derivedStateOf {
+            val s = sgptText.toFloatOrNull()
+            HealthEvaluationHelper.evaluateSgpt(s)
+        }
+    }
+
     val fibroEval by remember(fibroScanText) {
         derivedStateOf {
             val fb = fibroScanText.toFloatOrNull()
@@ -157,14 +197,15 @@ fun InputRecordDialog(
     }
 
     val hasAnyFieldFilled by remember(
-        systolicText, diastolicText, bloodGlucoseText, uricAcidText,
-        totalCholesterolText, triglyceridesText, ureumText, creatinineText, fibroScanText
+        systolicText, diastolicText, heartRateText, bloodGlucoseText, uricAcidText,
+        totalCholesterolText, hdlText, ldlText, triglyceridesText, 
+        ureumText, creatinineText, sgotText, sgptText, fibroScanText
     ) {
         derivedStateOf {
-            systolicText.isNotBlank() || diastolicText.isNotBlank() ||
+            systolicText.isNotBlank() || diastolicText.isNotBlank() || heartRateText.isNotBlank() ||
                     bloodGlucoseText.isNotBlank() || uricAcidText.isNotBlank() ||
-                    totalCholesterolText.isNotBlank() || triglyceridesText.isNotBlank() ||
-                    ureumText.isNotBlank() || creatinineText.isNotBlank() || fibroScanText.isNotBlank()
+                    totalCholesterolText.isNotBlank() || hdlText.isNotBlank() || ldlText.isNotBlank() || triglyceridesText.isNotBlank() ||
+                    ureumText.isNotBlank() || creatinineText.isNotBlank() || sgotText.isNotBlank() || sgptText.isNotBlank() || fibroScanText.isNotBlank()
         }
     }
 
@@ -275,13 +316,18 @@ fun InputRecordDialog(
                                     val record = (initialRecord ?: HealthRecord()).copy(
                                         systolic = systolicText.toIntOrNull(),
                                         diastolic = diastolicText.toIntOrNull(),
+                                        heartRate = heartRateText.toIntOrNull(),
                                         bloodGlucose = bloodGlucoseText.toFloatOrNull(),
                                         bloodGlucoseType = bloodGlucoseType,
                                         uricAcid = uricAcidText.toFloatOrNull(),
                                         totalCholesterol = totalCholesterolText.toFloatOrNull(),
+                                        hdl = hdlText.toFloatOrNull(),
+                                        ldl = ldlText.toFloatOrNull(),
                                         triglycerides = triglyceridesText.toFloatOrNull(),
                                         ureumBun = ureumText.toFloatOrNull(),
                                         creatinine = creatinineText.toFloatOrNull(),
+                                        sgot = sgotText.toFloatOrNull(),
+                                        sgpt = sgptText.toFloatOrNull(),
                                         fibroScanKpa = fibroScanText.toFloatOrNull(),
                                         notes = notesText.trim(),
                                         patientName = patientNameText.trim().ifEmpty { "Pengguna" },
@@ -357,10 +403,10 @@ fun InputRecordDialog(
                     }
                 }
 
-                // Section 1: Tekanan Darah (Sistolik & Diastolik)
+                // Section 1: Tekanan Darah (Sistolik & Diastolik) & Detak Jantung
                     ParameterSectionCard(
-                        title = "1. Tekanan Darah",
-                        normalGuideline = "Rentang Aman: ${HealthThresholdHelper.BP_SAFE_RANGE_TEXT}"
+                        title = "1. Tekanan Darah & Detak Jantung",
+                        normalGuideline = "Tekanan Darah: ${HealthThresholdHelper.BP_SAFE_RANGE_TEXT} | Nadi: ${HealthThresholdHelper.HEART_RATE_SAFE_RANGE_TEXT}"
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -391,7 +437,25 @@ fun InputRecordDialog(
                         }
                         bpEval?.let { eval ->
                             Spacer(modifier = Modifier.height(8.dp))
-                            HealthStatusBadge(status = eval.status, label = "${eval.statusLabel}: ${eval.message}")
+                            HealthStatusBadge(status = eval.status, label = "TD ${eval.statusLabel}: ${eval.message}")
+                        }
+                        
+                        Spacer(modifier = Modifier.height(12.dp))
+                        
+                        OutlinedTextField(
+                            value = heartRateText,
+                            onValueChange = { heartRateText = it.filter { ch -> ch.isDigit() } },
+                            label = { Text("Detak Jantung (bpm)") },
+                            placeholder = { Text("misal: 75") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("input_heart_rate"),
+                            singleLine = true
+                        )
+                        hrEval?.let { eval ->
+                            Spacer(modifier = Modifier.height(8.dp))
+                            HealthStatusBadge(status = eval.status, label = "Nadi ${eval.statusLabel}: ${eval.message}")
                         }
                     }
 
@@ -480,6 +544,40 @@ fun InputRecordDialog(
 
                         Spacer(modifier = Modifier.height(12.dp))
 
+                        // HDL
+                        OutlinedTextField(
+                            value = hdlText,
+                            onValueChange = { hdlText = it.filter { ch -> ch.isDigit() || ch == '.' } },
+                            label = { Text("HDL (Kolesterol Baik) (mg/dL)") },
+                            placeholder = { Text("misal: 50") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            modifier = Modifier.fillMaxWidth().testTag("input_hdl"),
+                            singleLine = true
+                        )
+                        hdlEval?.let { eval ->
+                            Spacer(modifier = Modifier.height(6.dp))
+                            HealthStatusBadge(status = eval.status, label = "${eval.statusLabel}: ${eval.message}")
+                        }
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        // LDL
+                        OutlinedTextField(
+                            value = ldlText,
+                            onValueChange = { ldlText = it.filter { ch -> ch.isDigit() || ch == '.' } },
+                            label = { Text("LDL (Kolesterol Jahat) (mg/dL)") },
+                            placeholder = { Text("misal: 110") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            modifier = Modifier.fillMaxWidth().testTag("input_ldl"),
+                            singleLine = true
+                        )
+                        ldlEval?.let { eval ->
+                            Spacer(modifier = Modifier.height(6.dp))
+                            HealthStatusBadge(status = eval.status, label = "${eval.statusLabel}: ${eval.message}")
+                        }
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
                         // Trigliserida
                         OutlinedTextField(
                             value = triglyceridesText,
@@ -541,11 +639,46 @@ fun InputRecordDialog(
                         }
                     }
 
-                    // Section 5: Fibro Scan Hati (Skor kPa)
+                    // Section 5: Fungsi Hati (SGOT, SGPT, Fibro Scan)
                     ParameterSectionCard(
-                        title = "5. Fibro Scan Hati",
-                        normalGuideline = "Rentang Normal: ${HealthThresholdHelper.FIBROSCAN_SAFE_RANGE_TEXT}"
+                        title = "5. Kesehatan Hati / Liver",
+                        normalGuideline = "SGOT/SGPT normal < 40 U/L | FibroScan Normal: F0-F1"
                     ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            OutlinedTextField(
+                                value = sgotText,
+                                onValueChange = { sgotText = it.filter { ch -> ch.isDigit() || ch == '.' } },
+                                label = { Text("SGOT (U/L)") },
+                                placeholder = { Text("misal: 25") },
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                modifier = Modifier.weight(1f).testTag("input_sgot"),
+                                singleLine = true
+                            )
+                            OutlinedTextField(
+                                value = sgptText,
+                                onValueChange = { sgptText = it.filter { ch -> ch.isDigit() || ch == '.' } },
+                                label = { Text("SGPT (U/L)") },
+                                placeholder = { Text("misal: 30") },
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                modifier = Modifier.weight(1f).testTag("input_sgpt"),
+                                singleLine = true
+                            )
+                        }
+
+                        sgotEval?.let { eval ->
+                            Spacer(modifier = Modifier.height(6.dp))
+                            HealthStatusBadge(status = eval.status, label = "SGOT ${eval.statusLabel}: ${eval.message}")
+                        }
+                        sgptEval?.let { eval ->
+                            Spacer(modifier = Modifier.height(6.dp))
+                            HealthStatusBadge(status = eval.status, label = "SGPT ${eval.statusLabel}: ${eval.message}")
+                        }
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
                         OutlinedTextField(
                             value = fibroScanText,
                             onValueChange = { fibroScanText = it.filter { ch -> ch.isDigit() || ch == '.' } },

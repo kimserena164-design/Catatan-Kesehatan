@@ -8,6 +8,28 @@ import com.example.data.model.ParameterEvaluation
 
 object HealthEvaluationHelper {
 
+    fun evaluateHeartRate(value: Int?): ParameterEvaluation? {
+        if (value == null) return null
+        val (status, label, msg) = when {
+            value < HealthThresholdHelper.HEART_RATE_MIN_SAFE -> Triple(
+                HealthStatusLevel.WARNING,
+                "Rendah",
+                "Detak jantung rendah ($value bpm). Bradikardia."
+            )
+            value <= HealthThresholdHelper.HEART_RATE_MAX_SAFE -> Triple(
+                HealthStatusLevel.NORMAL,
+                "Normal",
+                "Detak jantung normal ($value bpm)."
+            )
+            else -> Triple(
+                HealthStatusLevel.WARNING,
+                "Tinggi",
+                "Detak jantung tinggi ($value bpm). Takikardia."
+            )
+        }
+        return ParameterEvaluation(HealthParameterType.HEART_RATE, status, "$value bpm", label, msg, status != HealthStatusLevel.NORMAL)
+    }
+
     fun evaluateBloodPressure(systolic: Int?, diastolic: Int?): ParameterEvaluation? {
         if (systolic == null || diastolic == null) return null
 
@@ -184,6 +206,50 @@ object HealthEvaluationHelper {
         )
     }
 
+    fun evaluateHdl(value: Float?): ParameterEvaluation? {
+        if (value == null) return null
+        val (status, label, msg) = when {
+            value < HealthThresholdHelper.HDL_MIN_SAFE -> Triple(
+                HealthStatusLevel.DANGER_LOW,
+                "Rendah",
+                "Kadar HDL rendah ($value mg/dL). Tingkatkan asupan lemak baik."
+            )
+            value >= HealthThresholdHelper.HDL_OPTIMAL_MIN -> Triple(
+                HealthStatusLevel.NORMAL,
+                "Optimal",
+                "Kadar HDL sangat baik ($value mg/dL)."
+            )
+            else -> Triple(
+                HealthStatusLevel.NORMAL,
+                "Normal",
+                "Kadar HDL normal ($value mg/dL)."
+            )
+        }
+        return ParameterEvaluation(HealthParameterType.HDL, status, "$value mg/dL", label, msg, status != HealthStatusLevel.NORMAL)
+    }
+
+    fun evaluateLdl(value: Float?): ParameterEvaluation? {
+        if (value == null) return null
+        val (status, label, msg) = when {
+            value <= HealthThresholdHelper.LDL_NEAR_OPTIMAL_MAX -> Triple(
+                HealthStatusLevel.NORMAL,
+                "Optimal",
+                "Kadar LDL optimal ($value mg/dL)."
+            )
+            value <= HealthThresholdHelper.LDL_BORDERLINE_MAX -> Triple(
+                HealthStatusLevel.WARNING,
+                "Meningkat",
+                "Kadar LDL agak tinggi ($value mg/dL)."
+            )
+            else -> Triple(
+                HealthStatusLevel.DANGER_HIGH,
+                "Tinggi",
+                "Kadar LDL sangat tinggi ($value mg/dL). Kurangi makanan berkolesterol."
+            )
+        }
+        return ParameterEvaluation(HealthParameterType.LDL, status, "$value mg/dL", label, msg, status != HealthStatusLevel.NORMAL)
+    }
+
     fun evaluateTriglycerides(value: Float?): ParameterEvaluation? {
         if (value == null) return null
 
@@ -292,6 +358,50 @@ object HealthEvaluationHelper {
         )
     }
 
+    fun evaluateSgot(value: Float?): ParameterEvaluation? {
+        if (value == null) return null
+        val (status, label, msg) = when {
+            value <= HealthThresholdHelper.SGOT_NORMAL_MAX -> Triple(
+                HealthStatusLevel.NORMAL,
+                "Normal",
+                "Kadar SGOT normal ($value U/L)."
+            )
+            value <= HealthThresholdHelper.SGOT_BORDERLINE_MAX -> Triple(
+                HealthStatusLevel.WARNING,
+                "Meningkat",
+                "Kadar SGOT meningkat ($value U/L). Jaga pola makan."
+            )
+            else -> Triple(
+                HealthStatusLevel.DANGER_HIGH,
+                "Tinggi",
+                "Kadar SGOT tinggi ($value U/L). Konsultasikan ke dokter."
+            )
+        }
+        return ParameterEvaluation(HealthParameterType.SGOT, status, "$value U/L", label, msg, status != HealthStatusLevel.NORMAL)
+    }
+
+    fun evaluateSgpt(value: Float?): ParameterEvaluation? {
+        if (value == null) return null
+        val (status, label, msg) = when {
+            value <= HealthThresholdHelper.SGPT_NORMAL_MAX -> Triple(
+                HealthStatusLevel.NORMAL,
+                "Normal",
+                "Kadar SGPT normal ($value U/L)."
+            )
+            value <= HealthThresholdHelper.SGPT_BORDERLINE_MAX -> Triple(
+                HealthStatusLevel.WARNING,
+                "Meningkat",
+                "Kadar SGPT meningkat ($value U/L). Hindari alkohol."
+            )
+            else -> Triple(
+                HealthStatusLevel.DANGER_HIGH,
+                "Tinggi",
+                "Kadar SGPT tinggi ($value U/L). Evaluasi fungsi hati."
+            )
+        }
+        return ParameterEvaluation(HealthParameterType.SGPT, status, "$value U/L", label, msg, status != HealthStatusLevel.NORMAL)
+    }
+
     fun evaluateFibroScan(value: Float?): ParameterEvaluation? {
         if (value == null) return null
 
@@ -332,12 +442,17 @@ object HealthEvaluationHelper {
         val list = mutableListOf<ParameterEvaluation>()
 
         evaluateBloodPressure(record.systolic, record.diastolic)?.let { list.add(it) }
+        evaluateHeartRate(record.heartRate)?.let { list.add(it) }
         evaluateBloodGlucose(record.bloodGlucose, record.bloodGlucoseType)?.let { list.add(it) }
         evaluateUricAcid(record.uricAcid)?.let { list.add(it) }
         evaluateTotalCholesterol(record.totalCholesterol)?.let { list.add(it) }
+        evaluateHdl(record.hdl)?.let { list.add(it) }
+        evaluateLdl(record.ldl)?.let { list.add(it) }
         evaluateTriglycerides(record.triglycerides)?.let { list.add(it) }
         evaluateKidneyUreum(record.ureumBun)?.let { list.add(it) }
         evaluateKidneyCreatinine(record.creatinine)?.let { list.add(it) }
+        evaluateSgot(record.sgot)?.let { list.add(it) }
+        evaluateSgpt(record.sgpt)?.let { list.add(it) }
         evaluateFibroScan(record.fibroScanKpa)?.let { list.add(it) }
 
         val abnormalCount = list.count { it.isAbnormal }

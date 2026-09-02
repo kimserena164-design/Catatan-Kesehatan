@@ -22,11 +22,16 @@ data class HealthRecord(
     val timestamp: Long = System.currentTimeMillis(),
     val systolic: Int? = null,
     val diastolic: Int? = null,
+    val heartRate: Int? = null,
     val bloodGlucose: Float? = null,
     val bloodGlucoseType: String = "FASTING", // "FASTING" (Puasa) or "RANDOM" (Sewaktu)
     val uricAcid: Float? = null,
     val totalCholesterol: Float? = null,
+    val hdl: Float? = null,
+    val ldl: Float? = null,
     val triglycerides: Float? = null,
+    val sgot: Float? = null,
+    val sgpt: Float? = null,
     val ureumBun: Float? = null,
     val creatinine: Float? = null,
     val fibroScanKpa: Float? = null,
@@ -34,8 +39,8 @@ data class HealthRecord(
     val patientName: String = "Pengguna"
 ) {
     fun hasAnyData(): Boolean {
-        return systolic != null || diastolic != null || bloodGlucose != null ||
-                uricAcid != null || totalCholesterol != null || triglycerides != null ||
-                ureumBun != null || creatinine != null || fibroScanKpa != null
+        return systolic != null || diastolic != null || heartRate != null || bloodGlucose != null ||
+                uricAcid != null || totalCholesterol != null || hdl != null || ldl != null || triglycerides != null ||
+                sgot != null || sgpt != null || ureumBun != null || creatinine != null || fibroScanKpa != null
     }
 }

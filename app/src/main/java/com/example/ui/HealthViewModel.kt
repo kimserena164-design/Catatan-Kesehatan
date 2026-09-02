@@ -133,6 +133,7 @@ class HealthViewModel(application: Application) : AndroidViewModel(application) 
     ): SafetyEvaluation? {
         return when (paramType) {
             HealthParameterType.BLOOD_PRESSURE -> HealthThresholdHelper.checkBloodPressureSafety(val1?.toInt(), val2?.toInt())
+            HealthParameterType.HEART_RATE -> HealthThresholdHelper.checkHeartRateSafety(val1?.toInt())
             HealthParameterType.BLOOD_GLUCOSE -> HealthThresholdHelper.checkBloodGlucoseSafety(val1, extraType.ifEmpty { "FASTING" })
             HealthParameterType.URIC_ACID -> HealthThresholdHelper.checkUricAcidSafety(val1)
             HealthParameterType.TOTAL_CHOLESTEROL -> HealthThresholdHelper.checkTotalCholesterolSafety(val1)
@@ -140,6 +141,10 @@ class HealthViewModel(application: Application) : AndroidViewModel(application) 
             HealthParameterType.KIDNEY_UREUM -> HealthThresholdHelper.checkKidneyUreumSafety(val1)
             HealthParameterType.KIDNEY_CREATININE -> HealthThresholdHelper.checkKidneyCreatinineSafety(val1)
             HealthParameterType.FIBRO_SCAN -> HealthThresholdHelper.checkFibroScanSafety(val1)
+            HealthParameterType.HDL -> HealthThresholdHelper.checkHdlSafety(val1)
+            HealthParameterType.LDL -> HealthThresholdHelper.checkLdlSafety(val1)
+            HealthParameterType.SGOT -> HealthThresholdHelper.checkSgotSafety(val1)
+            HealthParameterType.SGPT -> HealthThresholdHelper.checkSgptSafety(val1)
         }
     }
 

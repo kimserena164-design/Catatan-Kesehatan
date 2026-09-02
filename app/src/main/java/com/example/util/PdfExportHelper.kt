@@ -121,17 +121,17 @@ object PdfExportHelper {
                 canvas.drawRoundRect(RectF(24f, yPos, (PAGE_WIDTH - 24).toFloat(), yPos + 18f), 3f, 3f, bgPaint)
 
                 // Columns: [No | Waktu | TD | Gula | Asam Urat | Kolesterol | Trigliserida | Ureum | Kreatinin | FibroScan | Catatan]
-                canvas.drawText("No", 28f, yPos + 12f, tableHeaderPaint)
-                canvas.drawText("Waktu", 46f, yPos + 12f, tableHeaderPaint)
-                canvas.drawText("TD (mmHg)", 116f, yPos + 12f, tableHeaderPaint)
-                canvas.drawText("Gula (mg/dL)", 168f, yPos + 12f, tableHeaderPaint)
-                canvas.drawText("Asam Urat", 232f, yPos + 12f, tableHeaderPaint)
-                canvas.drawText("Kolesterol", 280f, yPos + 12f, tableHeaderPaint)
-                canvas.drawText("Trigliserida", 328f, yPos + 12f, tableHeaderPaint)
-                canvas.drawText("Ureum", 378f, yPos + 12f, tableHeaderPaint)
-                canvas.drawText("Kreatinin", 412f, yPos + 12f, tableHeaderPaint)
-                canvas.drawText("FibroScan", 454f, yPos + 12f, tableHeaderPaint)
-                canvas.drawText("Catatan/Status", 500f, yPos + 12f, tableHeaderPaint)
+                canvas.drawText("No", 26f, yPos + 12f, tableHeaderPaint)
+                canvas.drawText("Waktu", 40f, yPos + 12f, tableHeaderPaint)
+                canvas.drawText("TD/Nadi", 100f, yPos + 12f, tableHeaderPaint)
+                canvas.drawText("Gula", 145f, yPos + 12f, tableHeaderPaint)
+                canvas.drawText("A.Urat", 180f, yPos + 12f, tableHeaderPaint)
+                canvas.drawText("Kol/TG", 215f, yPos + 12f, tableHeaderPaint)
+                canvas.drawText("HDL/LDL", 260f, yPos + 12f, tableHeaderPaint)
+                canvas.drawText("Ur/Cr", 310f, yPos + 12f, tableHeaderPaint)
+                canvas.drawText("SGOT/PT", 350f, yPos + 12f, tableHeaderPaint)
+                canvas.drawText("FScan", 400f, yPos + 12f, tableHeaderPaint)
+                canvas.drawText("Catatan", 440f, yPos + 12f, tableHeaderPaint)
 
                 yPos += 20f
             }
@@ -168,34 +168,56 @@ object PdfExportHelper {
                 // Fill columns
                 val numStr = "${index + 1}"
                 val dateStr = shortDateFormat.format(Date(record.timestamp))
-                val tdStr = if (record.systolic != null && record.diastolic != null) "${record.systolic}/${record.diastolic}" else "-"
+                val tdStr = if (record.systolic != null && record.diastolic != null) "${record.systolic}/${record.diastolic}" + (if (record.heartRate != null) " (${record.heartRate})" else "") else if (record.heartRate != null) "(${record.heartRate})" else "-"
                 val sugarStr = if (record.bloodGlucose != null) "${record.bloodGlucose} (${if (record.bloodGlucoseType == "FASTING") "P" else "S"})" else "-"
                 val uricStr = if (record.uricAcid != null) "${record.uricAcid}" else "-"
-                val cholStr = if (record.totalCholesterol != null) "${record.totalCholesterol}" else "-"
-                val trigStr = if (record.triglycerides != null) "${record.triglycerides}" else "-"
-                val ureumStr = if (record.ureumBun != null) "${record.ureumBun}" else "-"
-                val creatStr = if (record.creatinine != null) "${record.creatinine}" else "-"
+                val kolTgStr = "${record.totalCholesterol ?: "-"}/${record.triglycerides ?: "-"}"
+                val hdlLdlStr = "${record.hdl ?: "-"}/${record.ldl ?: "-"}"
+                val urCrStr = "${record.ureumBun ?: "-"}/${record.creatinine ?: "-"}"
+                val sgotSgptStr = "${record.sgot ?: "-"}/${record.sgpt ?: "-"}"
                 val fibroStr = if (record.fibroScanKpa != null) "${record.fibroScanKpa} kPa" else "-"
                 val statusSummary = if (eval.hasAbnormal) "! ${eval.abnormalCount} Abnormal" else "Normal"
 
                 val textY = yPos + 13.5f
-                canvas.drawText(numStr, 28f, textY, cellPaint)
-                canvas.drawText(dateStr, 46f, textY, cellPaint)
-                canvas.drawText(tdStr, 116f, textY, cellPaint)
-                canvas.drawText(sugarStr, 168f, textY, cellPaint)
-                canvas.drawText(uricStr, 232f, textY, cellPaint)
-                canvas.drawText(cholStr, 280f, textY, cellPaint)
-                canvas.drawText(trigStr, 328f, textY, cellPaint)
-                canvas.drawText(ureumStr, 378f, textY, cellPaint)
-                canvas.drawText(creatStr, 412f, textY, cellPaint)
-                canvas.drawText(fibroStr, 454f, textY, cellPaint)
+                val isBpAbnormal = eval.evaluations.find { it.parameterType.name == "BLOOD_PRESSURE" }?.isAbnormal == true || eval.evaluations.find { it.parameterType.name == "HEART_RATE" }?.isAbnormal == true
+                val isGluAbnormal = eval.evaluations.find { it.parameterType.name == "BLOOD_GLUCOSE" }?.isAbnormal == true
+                val isUricAbnormal = eval.evaluations.find { it.parameterType.name == "URIC_ACID" }?.isAbnormal == true
+                val isCholAbnormal = eval.evaluations.find { it.parameterType.name == "TOTAL_CHOLESTEROL" }?.isAbnormal == true || eval.evaluations.find { it.parameterType.name == "TRIGLYCERIDES" }?.isAbnormal == true
+                val isHdlLdlAbnormal = eval.evaluations.find { it.parameterType.name == "HDL" }?.isAbnormal == true || eval.evaluations.find { it.parameterType.name == "LDL" }?.isAbnormal == true
+                val isUrCrAbnormal = eval.evaluations.find { it.parameterType.name == "KIDNEY_UREUM" }?.isAbnormal == true || eval.evaluations.find { it.parameterType.name == "KIDNEY_CREATININE" }?.isAbnormal == true
+                val isSgotSgptAbnormal = eval.evaluations.find { it.parameterType.name == "SGOT" }?.isAbnormal == true || eval.evaluations.find { it.parameterType.name == "SGPT" }?.isAbnormal == true
+                val isFibroAbnormal = eval.evaluations.find { it.parameterType.name == "FIBRO_SCAN" }?.isAbnormal == true
+                
+                fun getCellPaint(abnormal: Boolean) = Paint(cellPaint).apply {
+                    if (abnormal) {
+                        color = android.graphics.Color.rgb(185, 28, 28)
+                        typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
+                    }
+                }
+
+                canvas.drawText(numStr, 26f, textY, cellPaint)
+                canvas.drawText(dateStr, 40f, textY, cellPaint)
+                canvas.drawText(tdStr, 100f, textY, getCellPaint(isBpAbnormal))
+                canvas.drawText(sugarStr, 145f, textY, getCellPaint(isGluAbnormal))
+                canvas.drawText(uricStr, 180f, textY, getCellPaint(isUricAbnormal))
+                canvas.drawText(kolTgStr, 215f, textY, getCellPaint(isCholAbnormal))
+                canvas.drawText(hdlLdlStr, 260f, textY, getCellPaint(isHdlLdlAbnormal))
+                canvas.drawText(urCrStr, 310f, textY, getCellPaint(isUrCrAbnormal))
+                canvas.drawText(sgotSgptStr, 350f, textY, getCellPaint(isSgotSgptAbnormal))
+                canvas.drawText(fibroStr, 400f, textY, getCellPaint(isFibroAbnormal))
 
                 // Status text with color hint
                 val statusPaint = Paint(cellPaint).apply {
                     color = if (eval.hasAbnormal) Color.rgb(185, 28, 28) else Color.rgb(22, 101, 52)
                     typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
                 }
-                canvas.drawText(statusSummary, 500f, textY, statusPaint)
+                val notesText = if (record.notes.isNotBlank()) record.notes else "Status: ${eval.overallStatus.name}"
+                if (notesText.length > 30) {
+                    val split1 = notesText.substring(0, 30)
+                    canvas.drawText(split1 + "...", 440f, textY, Paint(cellPaint).apply { textSize = 7.5f })
+                } else {
+                    canvas.drawText(notesText, 440f, textY, Paint(cellPaint).apply { textSize = 7.5f })
+                }
 
                 yPos += rowHeight
             }

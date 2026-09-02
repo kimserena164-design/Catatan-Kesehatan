@@ -102,9 +102,22 @@ fun TrendChartScreen(
     val fullDateFormat = remember { SimpleDateFormat("dd MMMM yyyy, HH:mm", Locale("id", "ID")) }
 
     // Map records to chart data points for the selected parameter
-    val dataPoints: List<ChartPoint> = remember(records, selectedParam) {
+    var bloodGlucoseFilter by remember { mutableStateOf("ALL") } // ALL, FASTING, RANDOM
+
+    val dataPoints: List<ChartPoint> = remember(records, selectedParam, bloodGlucoseFilter) {
         val sorted = records.sortedBy { it.timestamp }
         when (selectedParam) {
+            HealthParameterType.HEART_RATE -> {
+                sorted.filter { it.heartRate != null }.map {
+                    val eval = HealthEvaluationHelper.evaluateHeartRate(it.heartRate)
+                    ChartPoint(
+                        timestamp = it.timestamp,
+                        value = it.heartRate!!.toFloat(),
+                        label = "${it.heartRate} bpm",
+                        isAbnormal = eval?.isAbnormal ?: false
+                    )
+                }
+            }
             HealthParameterType.BLOOD_PRESSURE -> {
                 sorted.filter { it.systolic != null && it.diastolic != null }.map {
                     val eval = HealthEvaluationHelper.evaluateBloodPressure(it.systolic, it.diastolic)
@@ -118,15 +131,21 @@ fun TrendChartScreen(
                 }
             }
             HealthParameterType.BLOOD_GLUCOSE -> {
-                sorted.filter { it.bloodGlucose != null }.map {
-                    val eval = HealthEvaluationHelper.evaluateBloodGlucose(it.bloodGlucose, it.bloodGlucoseType)
-                    ChartPoint(
-                        timestamp = it.timestamp,
-                        value = it.bloodGlucose!!,
-                        label = "${it.bloodGlucose} mg/dL (${if (it.bloodGlucoseType == "FASTING") "Puasa" else "Sewaktu"})",
-                        isAbnormal = eval?.isAbnormal ?: false
-                    )
-                }
+                sorted.filter { it.bloodGlucose != null }
+                    .filter { 
+                        if (bloodGlucoseFilter == "ALL") true 
+                        else if (bloodGlucoseFilter == "FASTING") it.bloodGlucoseType == "FASTING"
+                        else it.bloodGlucoseType == "RANDOM"
+                    }
+                    .map {
+                        val eval = HealthEvaluationHelper.evaluateBloodGlucose(it.bloodGlucose, it.bloodGlucoseType)
+                        ChartPoint(
+                            timestamp = it.timestamp,
+                            value = it.bloodGlucose!!,
+                            label = "${it.bloodGlucose} mg/dL (${if (it.bloodGlucoseType == "FASTING") "Puasa" else "Sewaktu"})",
+                            isAbnormal = eval?.isAbnormal ?: false
+                        )
+                    }
             }
             HealthParameterType.URIC_ACID -> {
                 sorted.filter { it.uricAcid != null }.map {
@@ -194,6 +213,50 @@ fun TrendChartScreen(
                     )
                 }
             }
+            HealthParameterType.HDL -> {
+                sorted.filter { it.hdl != null }.map {
+                    val eval = HealthEvaluationHelper.evaluateHdl(it.hdl)
+                    ChartPoint(
+                        timestamp = it.timestamp,
+                        value = it.hdl!!,
+                        label = "${it.hdl} mg/dL",
+                        isAbnormal = eval?.isAbnormal ?: false
+                    )
+                }
+            }
+            HealthParameterType.LDL -> {
+                sorted.filter { it.ldl != null }.map {
+                    val eval = HealthEvaluationHelper.evaluateLdl(it.ldl)
+                    ChartPoint(
+                        timestamp = it.timestamp,
+                        value = it.ldl!!,
+                        label = "${it.ldl} mg/dL",
+                        isAbnormal = eval?.isAbnormal ?: false
+                    )
+                }
+            }
+            HealthParameterType.SGOT -> {
+                sorted.filter { it.sgot != null }.map {
+                    val eval = HealthEvaluationHelper.evaluateSgot(it.sgot)
+                    ChartPoint(
+                        timestamp = it.timestamp,
+                        value = it.sgot!!,
+                        label = "${it.sgot} U/L",
+                        isAbnormal = eval?.isAbnormal ?: false
+                    )
+                }
+            }
+            HealthParameterType.SGPT -> {
+                sorted.filter { it.sgpt != null }.map {
+                    val eval = HealthEvaluationHelper.evaluateSgpt(it.sgpt)
+                    ChartPoint(
+                        timestamp = it.timestamp,
+                        value = it.sgpt!!,
+                        label = "${it.sgpt} U/L",
+                        isAbnormal = eval?.isAbnormal ?: false
+                    )
+                }
+            }
         }
     }
 
@@ -233,6 +296,30 @@ fun TrendChartScreen(
                         label = { Text(param.title, fontSize = 12.sp, fontWeight = if (selectedParam == param) FontWeight.Bold else FontWeight.Medium) },
                         shape = RoundedCornerShape(16.dp),
                         modifier = Modifier.testTag("filter_chip_${param.name.lowercase()}")
+                    )
+                }
+            }
+            
+            if (selectedParam == HealthParameterType.BLOOD_GLUCOSE) {
+                Spacer(modifier = Modifier.height(4.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    FilterChip(
+                        selected = bloodGlucoseFilter == "ALL",
+                        onClick = { bloodGlucoseFilter = "ALL" },
+                        label = { Text("Semua Gula Darah", fontSize = 11.sp) }
+                    )
+                    FilterChip(
+                        selected = bloodGlucoseFilter == "FASTING",
+                        onClick = { bloodGlucoseFilter = "FASTING" },
+                        label = { Text("Hanya Puasa", fontSize = 11.sp) }
+                    )
+                    FilterChip(
+                        selected = bloodGlucoseFilter == "RANDOM",
+                        onClick = { bloodGlucoseFilter = "RANDOM" },
+                        label = { Text("Hanya Sewaktu", fontSize = 11.sp) }
                     )
                 }
             }

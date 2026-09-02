@@ -12,6 +12,12 @@ enum class HealthParameterType(
         normalRangeLabel = "Sistolik <120 & Diastolik <80",
         iconName = "favorite"
     ),
+    HEART_RATE(
+        title = "Detak Jantung",
+        unit = "bpm",
+        normalRangeLabel = "60 - 100 bpm",
+        iconName = "monitor_heart"
+    ),
     BLOOD_GLUCOSE(
         title = "Gula Darah",
         unit = "mg/dL",
@@ -30,6 +36,18 @@ enum class HealthParameterType(
         normalRangeLabel = "< 200 mg/dL",
         iconName = "grain"
     ),
+    HDL(
+        title = "HDL (Kolesterol Baik)",
+        unit = "mg/dL",
+        normalRangeLabel = "> 40 mg/dL",
+        iconName = "health_and_safety"
+    ),
+    LDL(
+        title = "LDL (Kolesterol Jahat)",
+        unit = "mg/dL",
+        normalRangeLabel = "< 100 mg/dL",
+        iconName = "warning"
+    ),
     TRIGLYCERIDES(
         title = "Trigliserida",
         unit = "mg/dL",
@@ -47,6 +65,18 @@ enum class HealthParameterType(
         unit = "mg/dL",
         normalRangeLabel = "0.6 - 1.2 mg/dL",
         iconName = "biotech"
+    ),
+    SGOT(
+        title = "SGOT / AST",
+        unit = "U/L",
+        normalRangeLabel = "5 - 40 U/L",
+        iconName = "monitor_heart"
+    ),
+    SGPT(
+        title = "SGPT / ALT",
+        unit = "U/L",
+        normalRangeLabel = "7 - 56 U/L",
+        iconName = "monitor_heart"
     ),
     FIBRO_SCAN(
         title = "Fibro Scan",

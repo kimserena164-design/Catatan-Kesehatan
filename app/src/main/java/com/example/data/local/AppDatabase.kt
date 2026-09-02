@@ -6,7 +6,7 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import com.example.data.model.HealthRecord
 
-@Database(entities = [HealthRecord::class], version = 1, exportSchema = false)
+@Database(entities = [HealthRecord::class], version = 3, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun healthRecordDao(): HealthRecordDao

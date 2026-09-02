@@ -70,6 +70,13 @@ object HealthThresholdHelper {
     const val BP_SAFE_RANGE_TEXT = "90 - 119 / 60 - 79 mmHg"
 
     // =========================================================================
+    // 1b. DETAK JANTUNG (HEART RATE) - bpm
+    // =========================================================================
+    const val HEART_RATE_MIN_SAFE = 60
+    const val HEART_RATE_MAX_SAFE = 100
+    const val HEART_RATE_SAFE_RANGE_TEXT = "60 - 100 bpm"
+
+    // =========================================================================
     // 2. GULA DARAH (BLOOD GLUCOSE) - mg/dL
     // Standard: PERKENI / ADA (American Diabetes Association)
     // =========================================================================
@@ -112,6 +119,20 @@ object HealthThresholdHelper {
     const val CHOLESTEROL_SAFE_RANGE_TEXT = "< 200 mg/dL"
 
     // =========================================================================
+    // 4a. HDL & LDL (mg/dL)
+    // =========================================================================
+    const val HDL_MIN_SAFE = 40.0f
+    const val HDL_OPTIMAL_MIN = 60.0f
+    const val HDL_SAFE_RANGE_TEXT = "> 40 mg/dL"
+
+    const val LDL_OPTIMAL_MAX = 100.0f
+    const val LDL_NEAR_OPTIMAL_MAX = 129.0f
+    const val LDL_BORDERLINE_MAX = 159.0f
+    const val LDL_HIGH_MAX = 189.0f
+    const val LDL_VERY_HIGH_MIN = 190.0f
+    const val LDL_SAFE_RANGE_TEXT = "< 100 mg/dL"
+
+    // =========================================================================
     // 5. TRIGLISERIDA (TRIGLYCERIDES) - mg/dL
     // Standard: NCEP ATP III
     // =========================================================================
@@ -140,6 +161,17 @@ object HealthThresholdHelper {
     const val KIDNEY_CREATININE_SAFE_RANGE_TEXT = "0.6 - 1.2 mg/dL"
 
     // =========================================================================
+    // 6a. SGOT & SGPT (U/L)
+    // =========================================================================
+    const val SGOT_NORMAL_MAX = 40.0f
+    const val SGOT_BORDERLINE_MAX = 80.0f
+    const val SGOT_SAFE_RANGE_TEXT = "< 40 U/L"
+
+    const val SGPT_NORMAL_MAX = 40.0f
+    const val SGPT_BORDERLINE_MAX = 80.0f
+    const val SGPT_SAFE_RANGE_TEXT = "< 40 U/L"
+
+    // =========================================================================
     // 7. FIBROSCAN HATI (LIVER STIFFNESS / TEKANAN FIBROSIS) - kPa
     // Standard: EASL / Metavir Score
     // =========================================================================
@@ -152,6 +184,23 @@ object HealthThresholdHelper {
     // =========================================================================
     // CHECKING FUNCTIONS FOR INDIVIDUAL PARAMETERS
     // =========================================================================
+
+    fun checkHeartRateSafety(value: Int?): SafetyEvaluation? {
+        if (value == null) return null
+        val isSafe = value in HEART_RATE_MIN_SAFE..HEART_RATE_MAX_SAFE
+        val severity = if (isSafe) SafetySeverity.SAFE else SafetySeverity.WARNING
+        return SafetyEvaluation(
+            parameterType = HealthParameterType.HEART_RATE,
+            parameterName = "Detak Jantung",
+            isSafe = isSafe,
+            severity = severity,
+            currentValueFormatted = "$value bpm",
+            safeRangeText = HEART_RATE_SAFE_RANGE_TEXT,
+            alertTitle = if (isSafe) "Detak Jantung Normal" else if (value < HEART_RATE_MIN_SAFE) "Detak Jantung Rendah" else "Detak Jantung Tinggi",
+            alertMessage = if (isSafe) "Detak jantung dalam batas normal." else if (value < HEART_RATE_MIN_SAFE) "Detak jantung di bawah 60 bpm (Bradikardia)." else "Detak jantung di atas 100 bpm (Takikardia).",
+            medicalRecommendation = if (isSafe) "Pertahankan gaya hidup sehat." else "Pantau kondisi Anda, periksa ke dokter jika ada keluhan pusing, sesak napas, atau nyeri dada."
+        )
+    }
 
     fun checkBloodPressureSafety(systolic: Int?, diastolic: Int?): SafetyEvaluation? {
         if (systolic == null || diastolic == null) return null
@@ -382,6 +431,44 @@ object HealthThresholdHelper {
         )
     }
 
+    fun checkHdlSafety(value: Float?): SafetyEvaluation? {
+        if (value == null) return null
+        val isSafe = value >= HDL_MIN_SAFE
+        val severity = if (value < HDL_MIN_SAFE) SafetySeverity.WARNING else SafetySeverity.SAFE
+        return SafetyEvaluation(
+            parameterType = HealthParameterType.HDL,
+            parameterName = "HDL",
+            isSafe = isSafe,
+            severity = severity,
+            currentValueFormatted = "$value mg/dL",
+            safeRangeText = HDL_SAFE_RANGE_TEXT,
+            alertTitle = if (isSafe) "HDL Baik" else "HDL Rendah",
+            alertMessage = if (isSafe) "Kadar HDL optimal." else "Kadar HDL rendah ($value mg/dL).",
+            medicalRecommendation = if (isSafe) "Pertahankan gaya hidup." else "Tingkatkan olahraga dan lemak baik."
+        )
+    }
+
+    fun checkLdlSafety(value: Float?): SafetyEvaluation? {
+        if (value == null) return null
+        val isSafe = value <= LDL_NEAR_OPTIMAL_MAX
+        val severity = when {
+            value >= LDL_HIGH_MAX -> SafetySeverity.DANGER
+            value > LDL_NEAR_OPTIMAL_MAX -> SafetySeverity.WARNING
+            else -> SafetySeverity.SAFE
+        }
+        return SafetyEvaluation(
+            parameterType = HealthParameterType.LDL,
+            parameterName = "LDL",
+            isSafe = isSafe,
+            severity = severity,
+            currentValueFormatted = "$value mg/dL",
+            safeRangeText = LDL_SAFE_RANGE_TEXT,
+            alertTitle = if (isSafe) "LDL Normal" else "LDL Tinggi",
+            alertMessage = if (isSafe) "Kadar LDL optimal." else "Kadar LDL tinggi ($value mg/dL).",
+            medicalRecommendation = if (isSafe) "Pertahankan diet seimbang." else "Kurangi asupan lemak jenuh dan kolesterol."
+        )
+    }
+
     fun checkTriglyceridesSafety(value: Float?): SafetyEvaluation? {
         if (value == null) return null
 
@@ -523,6 +610,40 @@ object HealthThresholdHelper {
         )
     }
 
+    fun checkSgotSafety(value: Float?): SafetyEvaluation? {
+        if (value == null) return null
+        val isSafe = value <= SGOT_NORMAL_MAX
+        val severity = if (value > SGOT_BORDERLINE_MAX) SafetySeverity.DANGER else if (value > SGOT_NORMAL_MAX) SafetySeverity.WARNING else SafetySeverity.SAFE
+        return SafetyEvaluation(
+            parameterType = HealthParameterType.SGOT,
+            parameterName = "SGOT",
+            isSafe = isSafe,
+            severity = severity,
+            currentValueFormatted = "$value U/L",
+            safeRangeText = SGOT_SAFE_RANGE_TEXT,
+            alertTitle = if (isSafe) "SGOT Normal" else "SGOT Tinggi",
+            alertMessage = if (isSafe) "Kadar SGOT optimal." else "Kadar SGOT tinggi ($value U/L).",
+            medicalRecommendation = if (isSafe) "Fungsi hati baik." else "Konsultasikan dengan dokter untuk evaluasi fungsi hati."
+        )
+    }
+
+    fun checkSgptSafety(value: Float?): SafetyEvaluation? {
+        if (value == null) return null
+        val isSafe = value <= SGPT_NORMAL_MAX
+        val severity = if (value > SGPT_BORDERLINE_MAX) SafetySeverity.DANGER else if (value > SGPT_NORMAL_MAX) SafetySeverity.WARNING else SafetySeverity.SAFE
+        return SafetyEvaluation(
+            parameterType = HealthParameterType.SGPT,
+            parameterName = "SGPT",
+            isSafe = isSafe,
+            severity = severity,
+            currentValueFormatted = "$value U/L",
+            safeRangeText = SGPT_SAFE_RANGE_TEXT,
+            alertTitle = if (isSafe) "SGPT Normal" else "SGPT Tinggi",
+            alertMessage = if (isSafe) "Kadar SGPT optimal." else "Kadar SGPT tinggi ($value U/L).",
+            medicalRecommendation = if (isSafe) "Fungsi hati baik." else "Konsultasikan dengan dokter untuk evaluasi fungsi hati."
+        )
+    }
+
     fun checkFibroScanSafety(value: Float?): SafetyEvaluation? {
         if (value == null) return null
 
@@ -582,12 +703,17 @@ object HealthThresholdHelper {
         val list = mutableListOf<SafetyEvaluation>()
 
         checkBloodPressureSafety(record.systolic, record.diastolic)?.let { list.add(it) }
+        checkHeartRateSafety(record.heartRate)?.let { list.add(it) }
         checkBloodGlucoseSafety(record.bloodGlucose, record.bloodGlucoseType)?.let { list.add(it) }
         checkUricAcidSafety(record.uricAcid)?.let { list.add(it) }
         checkTotalCholesterolSafety(record.totalCholesterol)?.let { list.add(it) }
+        checkHdlSafety(record.hdl)?.let { list.add(it) }
+        checkLdlSafety(record.ldl)?.let { list.add(it) }
         checkTriglyceridesSafety(record.triglycerides)?.let { list.add(it) }
         checkKidneyUreumSafety(record.ureumBun)?.let { list.add(it) }
         checkKidneyCreatinineSafety(record.creatinine)?.let { list.add(it) }
+        checkSgotSafety(record.sgot)?.let { list.add(it) }
+        checkSgptSafety(record.sgpt)?.let { list.add(it) }
         checkFibroScanSafety(record.fibroScanKpa)?.let { list.add(it) }
 
         val outOfRangeList = list.filter { !it.isSafe }

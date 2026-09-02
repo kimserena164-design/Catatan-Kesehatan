@@ -444,14 +444,14 @@ private fun LatestCheckupBentoCard(
             ) {
                 // Blood Pressure Bento
                 BentoMetricTile(
-                    title = "Tekanan Darah",
-                    value = if (record.systolic != null && record.diastolic != null) "${record.systolic}/${record.diastolic}" else "-",
-                    unit = "mmHg",
+                    title = "Tekanan Darah & Nadi",
+                    value = if (record.systolic != null && record.diastolic != null) "${record.systolic}/${record.diastolic}" + (if (record.heartRate != null) " | ${record.heartRate}" else "") else if (record.heartRate != null) "${record.heartRate}" else "-",
+                    unit = if (record.systolic != null) "mmHg" + (if (record.heartRate != null) " / bpm" else "") else if (record.heartRate != null) "bpm" else "",
                     containerColor = BentoCardBlue,
                     textColor = BentoCardBlueText,
                     accentColor = BentoCardBlueAccent,
-                    isAbnormal = eval.evaluations.find { it.parameterType.name == "BLOOD_PRESSURE" }?.isAbnormal == true,
-                    statusText = eval.evaluations.find { it.parameterType.name == "BLOOD_PRESSURE" }?.statusLabel ?: "Normal",
+                    isAbnormal = (eval.evaluations.find { it.parameterType.name == "BLOOD_PRESSURE" }?.isAbnormal == true) || (eval.evaluations.find { it.parameterType.name == "HEART_RATE" }?.isAbnormal == true),
+                    statusText = eval.evaluations.find { it.parameterType.name == "BLOOD_PRESSURE" }?.statusLabel ?: eval.evaluations.find { it.parameterType.name == "HEART_RATE" }?.statusLabel ?: "Normal",
                     modifier = Modifier.weight(1f)
                 )
 
@@ -517,9 +517,33 @@ private fun LatestCheckupBentoCard(
                     modifier = Modifier.weight(1f)
                 )
                 BentoMiniChip(
+                    label = "HDL",
+                    value = if (record.hdl != null) "${record.hdl}" else "-",
+                    unit = "mg/dL",
+                    modifier = Modifier.weight(1f)
+                )
+                BentoMiniChip(
+                    label = "LDL",
+                    value = if (record.ldl != null) "${record.ldl}" else "-",
+                    unit = "mg/dL",
+                    modifier = Modifier.weight(1f)
+                )
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                BentoMiniChip(
                     label = "Trigliserida",
                     value = if (record.triglycerides != null) "${record.triglycerides}" else "-",
                     unit = "mg/dL",
+                    modifier = Modifier.weight(1f)
+                )
+                BentoMiniChip(
+                    label = "SGOT/PT",
+                    value = if (record.sgot != null || record.sgpt != null) "${record.sgot ?: "-"}/${record.sgpt ?: "-"}" else "-",
+                    unit = "U/L",
                     modifier = Modifier.weight(1f)
                 )
                 BentoMiniChip(
